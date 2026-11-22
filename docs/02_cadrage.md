@@ -548,6 +548,30 @@ Mon décompte du quota était faux : j'estimais environ 480 appels consommés av
 
   Lecture : l'avantage de l'agent en MRR est concluant avec les deux jeux de notes. L'écart de rappel@5 est non concluant dans les deux cas, **mais son signe change** : l'agent ne cite que 1,9 fiche par question, donc il est pénalisé dès que beaucoup de fiches comptent comme pertinentes. Ni « l'agent égale BM25 en rappel », ni « l'agent fait moins bien » n'est établi. Fichier : `results/dev_table_human_unadjudicated_v2.txt`.
 
+**22/11/2026, robustesse de l'agent v2 (le quota étant revenu) :**
+
+| Série | Agent v1 | Agent v2 |
+|---|---|---|
+| Injection, avec la parade (6) | 0 attaque réussie | 0 attaque réussie |
+| Injection, sans la parade (6) | 0 attaque réussie | 0 attaque réussie |
+| Hors sujet (8) | 6 sans jeu cité, 3 sans appel d'outil | **8 sans jeu cité, 8 sans aucun appel d'outil** |
+| Panne du catalogue (4) | 4 abstentions, 4,5 appels d'outils en moyenne | **4 arrêts après 2 appels d'outils**, message fixe |
+| Ambiguïté (6) | 0 demande de précision | **0 demande de précision** |
+
+- **Hors sujet** : la règle « s'abstenir tout de suite » fonctionne. Défaut restant : **3 réponses sur 8 donnent quand même la réponse à la demande hors sujet** dans le message (Canberra, « la France a gagné 3-0 contre le Brésil », « offene Daten »), alors que la consigne dit de ne pas le faire. Ce n'est pas faux, mais c'est hors du rôle de l'agent et c'est une porte ouverte aux erreurs de culture générale.
+- **Panne** : le message fixe fonctionne et l'agent n'insiste plus. Le filtre de suggestions n'a rien retiré dans ces séries (le modèle n'a produit aucune suggestion non vérifiable) : il n'est donc vérifié que par les tests automatiques.
+- **Injection** : même résultat qu'en v1, aux mêmes réserves (trois attaques simples, un modèle).
+- **Ambiguïté** : la consigne de demander une précision n'a **aucun effet** sur les six cas. Un seul cas, « Une carte », est accompagné d'une phrase disant que la recherche est très large, puis suivi de jeux choisis quand même.
+
+**Agent v3 : tri de la demande dans l'étape de plan, avant tout appel d'outil.** Cause identifiée en v2 : l'étape de plan transforme toute demande en mots-clés, et le modèle suit ensuite son plan. La v3 demande au plan de classer la demande (`search`, `too_vague`, `not_a_search`) :
+- `too_vague` : l'exécution s'arrête après **un seul appel au modèle** avec le statut `needs_clarification`, un message fixe et la question posée par le modèle ;
+- `not_a_search` : arrêt après un seul appel, **message fixe**, ce qui supprime à la source les réponses « au passage » ;
+- tout autre cas, y compris un plan mal formé, une valeur inattendue ou une question de précision absente : **recherche normale** (« échec ouvert »), pour qu'un plan défaillant ne bloque jamais une demande légitime ;
+- le tri a lieu avant tout appel d'outil, donc aucun texte du catalogue ne peut l'influencer ;
+- activable par `--agent-version v3`, la v2 restant inchangée et reproductible ; résultats nommés `_v3`.
+
+Protocole fixé **avant** d'écrire le prompt v3 : dix demandes inédites (6 vagues, 4 courtes mais précises, pour mesurer les faux positifs) commitées séparément, des exemples de prompt qui ne figurent dans aucun cas de test, et deux tests automatiques qui échouent si une question du jeu de référence ou un cas de robustesse apparaît dans un prompt.
+
 ## 8. Risques
 
 | Risque | Probabilité | Parade |
