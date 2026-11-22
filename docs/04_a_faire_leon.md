@@ -191,6 +191,21 @@ Si une réponse ne te vient pas, demande-moi : c'est le but. Je peux aussi te pr
 
 Merci : le jeu de développement a une référence arbitrée. Bilan dans `docs/02_cadrage.md`, §7.3. En bref : sur 69 désaccords, la note finale a suivi celle du modèle 54 fois et la tienne 14 fois ; dans 10 cas, tu as eu raison contre mon « 1 » trop sévère. Les conclusions ne changent pas (l'agent place un bon jeu en premier ; son rappel n'est pas démontré), mais l'écart embeddings contre BM25 devient concluant.
 
+### Jeu de test : tu peux commencer à juger (à l'aveugle)
+
+L'agent est figé (étiquette `agent-frozen-v3`) et sa passe sur le jeu de test est faite à 26 questions sur 44 ; le reste attend la remise à zéro du quota. Les citations des 18 questions restantes s'ajouteront à ta liste d'elles-mêmes : l'outil ne te montre que les couples non encore jugés, donc tu n'as rien à refaire.
+
+```bash
+git pull
+uv run oabench golden judge --split test
+```
+
+- **Sans `--review`** : tu ne vois pas mes notes, et le mode « à l'aveugle » est enregistré pour chaque couple.
+- **Environ 820 couples**, soit 3 h à 3 h 30 en sessions d'une heure au plus. Ne t'arrête pas au milieu d'une question si tu peux l'éviter : la cohérence entre fiches d'une même question compte.
+- **Règle principale** : un autre territoire que celui demandé vaut 0. Les cinq règles de la section « arbitrer les désaccords » plus bas restent valables.
+- **Cinq couples du jeu de développement** sont aussi à juger (issus de l'hybride) : `uv run oabench golden judge --split dev`, 2 minutes. Fais-les à l'aveugle, puis dis-moi : je les ajouterai à la référence.
+- **Ne lance pas `oabench eval --split test`** et ne regarde pas les réponses de l'agent sur le test : l'évaluation se fait une fois, après tes jugements.
+
 **Réponses reçues** : tu as mêlé notation à l'aveugle et acceptation avec Entrée, sans trace par couple (noté dans le cadrage) ; tu as demandé de figer la v3.
 
 ## Mise à jour du 22/11/2026 : l'agent v3 est candidat

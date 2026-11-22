@@ -645,6 +645,13 @@ Lecture : sur ce jeu, un seul constat tient aux trois jeux de notes (modèle, L�
 - **Évaluation du jeu de test** : l'agent figé est lancé **une seule fois** sur les 44 questions de test (`results/agent_test_gemini-3.5-flash-lite_v3.jsonl`). Les réponses ne sont pas lues question par question ; seules les raisons d'arrêt sont comptées. Faute de jugements sur le jeu de test, aucune métrique n'est calculée à ce stade. L'évaluation ne sera pas relancée après avoir vu le résultat.
 - **Outillage ajouté après le gel, sans toucher à l'agent** : chaque note porte désormais un champ `mode` (`blind`, `review_accepted`, `review_changed`, `adjudicated`), et `golden agreement --blind-only` calcule l'accord sur les seules notes à l'aveugle. Cela répond au trou révélé par la réponse de Léon sur le jeu de développement : pour le jeu de test, le mode sera tracé couple par couple.
 
+**22/11/2026 (soir), passage de l'agent figé sur le jeu de test : 26 questions sur 44, le quota Gemini ayant coupé le lot.**
+
+- **Comptes agrégés seulement** (aucune réponse individuelle lue) : 26 exécutions enregistrées, dont 24 `answered`, 1 `abstained`, 1 `needs_clarification` ; aucune sans appel d'outil ; 0 citation inventée ; 5,3 appels au modèle par question en moyenne ; 0,151 $ au tarif public pour les 26 (0,0058 $ par question). Une erreur 429 (quota), aucune 503.
+- **Ce ne sont pas des résultats d'évaluation** : aucune note n'existe sur le jeu de test, donc ni rappel, ni MRR, ni taux d'abstention.
+- **Reprise** : les 18 questions restantes seront passées après la remise à zéro du quota, avec la même commande (`uv run oabench eval --split test --engines bm25 --agent --judgments judgments_adjudicated.jsonl`), qui saute les questions déjà faites. C'est la fin de la passe unique, pas une relance.
+- **Liste à juger** (`data/golden/pool.jsonl`) : ajout des 5 premiers résultats de l'hybride pour toutes les questions et des citations de l'agent pour les 26 exécutions. À juger : **822 couples du jeu de test** et 5 du jeu de développement (issus de l'hybride). Les citations des 18 questions restantes s'ajouteront après leur passage, avec `oabench golden pool-agent`, et apparaîtront d'elles-mêmes dans l'outil de jugement.
+
 ## 8. Risques
 
 | Risque | Probabilité | Parade |
