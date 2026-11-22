@@ -22,6 +22,45 @@ uv sync --extra llm --extra embeddings
 uv run pytest
 ```
 
+## État au 22/11/2026 : ton annotation est faite, il reste un arbitrage
+
+Tu as noté les 363 candidats du jeu de développement. Ce que j'en ai tiré :
+
+- Sur les **174 premiers couples** (questions `m01` à `n07`), ton accord avec mes notes est de **60 %**, kappa **0,46** : sous le seuil de 0,6 fixé d'avance. Tu avais raison de t'en méfier : 66 désaccords sur 69 vont dans le sens « plus indulgent », surtout des fiches d'un autre territoire notées 2.
+- Sur les **189 couples suivants**, tes notes sont **identiques aux miennes sans aucune exception**. C'est ce que donne le mode relecture (Entrée), pas un jugement indépendant. **Confirme-moi simplement lequel des deux tu as fait** (« à l'aveugle » ou « Entrée pour accepter »). Les deux sont légitimes, mais je ne mesure l'accord que sur la première partie.
+- **Mes notes ne sont pas une référence non plus** : sur plusieurs désaccords, c'est moi qui étais trop strict (éditions annuelles d'une même base, zonages d'inondation voisins, liste régionale qui couvre bien Mulhouse).
+
+### À faire maintenant : arbitrer les 69 désaccords (25 minutes)
+
+```bash
+git pull
+uv run oabench golden adjudicate judgments.jsonl judgments_llm_claude.jsonl --out judgments_adjudicated.jsonl --split dev
+```
+
+Pour chaque désaccord, l'outil affiche la question, la fiche, puis « EARLIER GRADES 2 and 0 ». **Il ne dit pas laquelle est la tienne**, et l'ordre est tiré au hasard : décide comme si tu notais pour la première fois. Tu tapes la note finale (0, 1, 2 ; ce peut être une note que ni toi ni moi n'avions donnée), `m` pour la description complète, `u` pour annuler, `q` pour quitter (tout est sauvegardé).
+
+Les 294 couples où nous étions d'accord sont recopiés tels quels dans le fichier final.
+
+**Quelques règles à garder en tête**, celles qui expliquent le plus de désaccords :
+
+1. **Autre territoire que celui demandé : 0**, même si le sujet est exact (les collectes de déchets de Mulhouse pour une question sur le Bas-Rhin).
+2. **Même sujet, territoire qui englobe celui demandé et assez fin pour répondre : 2** (la liste régionale des bornes de recharge, pour Mulhouse). Territoire qui englobe mais trop grossier : 1.
+3. **Plusieurs éditions d'une même donnée** (une par année) : même note pour chacune, sauf si la question demande une période précise.
+4. **Notion voisine sur le bon territoire** (les aires d'attraction pour des « pôles de services ») : 1, pas 2.
+5. **Donnée qui permet de répondre sans y répondre directement** (la base des équipements pour des pôles d'équipements) : 1 si tu devrais calculer le résultat toi-même, 2 si le résultat y figure.
+
+Ce sont mes propositions : tu peux en changer, et dans ce cas note la règle dans le journal de `docs/03_guide_jugement.md`.
+
+À la fin, l'outil affiche combien de fois la note finale a suivi la tienne, la mienne, ou aucune des deux. C'est une information utile en soi.
+
+Puis relance le tableau sur le fichier arbitré :
+
+```bash
+uv run oabench eval --split dev --judgments judgments_adjudicated.jsonl --agent
+```
+
+Envoie-moi les deux sorties (l'arbitrage et le tableau).
+
 ## Pourquoi deux façons de juger
 
 Il existe deux modes, et ils ne produisent pas la même chose.

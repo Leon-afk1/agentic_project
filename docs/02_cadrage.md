@@ -527,6 +527,27 @@ Jeu de développement, jugé par un modèle, `gemini-3.5-flash-lite` sur BM25 :
 
 Mon décompte du quota était faux : j'estimais environ 480 appels consommés avant ce lot, or 125 de plus sont passés. Le compteur du fournisseur ne correspond pas à un simple cumul sur la journée civile ; je ne sais pas le prédire.
 
+**22/11/2026, première annotation humaine du jeu de développement (`data/golden/judgments.jsonl`, 363 couples) :**
+
+- **Léon a noté les 363 couples du jeu de développement.** Accord avec les notes du modèle sur l'ensemble : 81,0 %, kappa pondéré 0,672. **Ce chiffre global ne mesure pas ce que l'on croit.** Dans l'ordre où le fichier a été écrit, les 174 premiers couples (questions `m01` à `n07`) comptent 69 désaccords ; les 189 suivants (`n10` à `n44`), dont de nombreux « 1 » et « 2 », n'en comptent aucun. Une concordance exacte sur 189 couples est ce que produit le mode relecture (Entrée accepte la note affichée), pas ce que produirait un jugement indépendant. **À confirmer par Léon** : le fichier ne dit pas quel mode a été utilisé.
+- **Seuls les 174 premiers couples mesurent un accord** : 60,3 % brut, **kappa pondéré 0,461**. La règle écrite à l'avance (cadrage §3.5, guide de jugement) dit : sous 0,6, les notes du modèle ne servent pas de référence. **Elle s'applique.** Les chiffres « jugés par un modèle » publiés plus haut ne peuvent donc pas être présentés comme des mesures de référence.
+- **Forme des désaccords** (174 couples) : 66 sur 69 vont dans le sens « Léon plus indulgent » (2 contre 1 : 27 ; 2 contre 0 : 27 ; 1 contre 0 : 12) ; 3 dans l'autre sens. Léon avait signalé de lui-même avoir été « un peu trop gentil au début ».
+- **Mais le modèle n'a pas toujours raison.** À la lecture des titres, deux familles se distinguent :
+  - *Territoire différent noté 2 par Léon*, en contradiction avec la règle du guide : pour « centres de traitement des ordures ménagères dans le Bas-Rhin », des collectes de Mulhouse, Saint-Dizier, Colmar et Metz ; pour « pôles d'équipements en Haute-Marne », des équipements publics de Mulhouse ; pour « bornes de recharge à Mulhouse », les bornes des Vosges et l'extrait de Strasbourg ; pour « profondeur du Rhin », un nuage de points et des MNT de relief qui ne donnent pas le fond du fleuve.
+  - *Cas où la note 1 du modèle est discutable* : éditions annuelles de la base permanente des équipements pour la Haute-Marne, zonages du plan de prévention du risque inondation de Châlons-en-Champagne pour une question sur les zones inondables, liste régionale des bornes de recharge du Grand Est qui couvre Mulhouse (la règle 4 du guide aurait donné 2).
+  - Aucune des deux annotations n'est donc une référence. **Étape décidée : arbitrage des 69 désaccords** (`oabench golden adjudicate`), où Léon voit la fiche et les deux notes sans savoir laquelle est la sienne, puis donne la note finale. Résultat dans `judgments_adjudicated.jsonl`.
+- **Sensibilité des résultats aux jugements, avant arbitrage** (agent v2 sur BM25 contre BM25 seul, 16 questions) :
+
+| | Notes du modèle | Notes de Léon (non arbitrées) |
+|---|---|---|
+| Fiches pertinentes par question (moyenne) | 3,1 | 6,4 |
+| Fiches citées par l'agent par question | 1,9 | 1,9 |
+| Écart de rappel@5, agent moins BM25 | +0,02 [−0,19 ; +0,27] | −0,18 [−0,37 ; +0,05] |
+| Écart de MRR, agent moins BM25 | +0,27 [+0,09 ; +0,45] | +0,20 [+0,03 ; +0,41] |
+| Précision des citations de l'agent | 77 % | 87 % |
+
+  Lecture : l'avantage de l'agent en MRR est concluant avec les deux jeux de notes. L'écart de rappel@5 est non concluant dans les deux cas, **mais son signe change** : l'agent ne cite que 1,9 fiche par question, donc il est pénalisé dès que beaucoup de fiches comptent comme pertinentes. Ni « l'agent égale BM25 en rappel », ni « l'agent fait moins bien » n'est établi. Fichier : `results/dev_table_human_unadjudicated_v2.txt`.
+
 ## 8. Risques
 
 | Risque | Probabilité | Parade |
