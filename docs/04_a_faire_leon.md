@@ -187,7 +187,11 @@ Si une réponse ne te vient pas, demande-moi : c'est le but. Je peux aussi te pr
 | Nom du dépôt GitHub | À décider avant la mise en valeur | `agentic_project` est neutre mais peu parlant |
 | Démo en ligne | Rien pour l'instant | Coût et charge sur le portail ; une vidéo de 2 minutes suffit au MVP |
 
-## État de l'agent au 16/11/2026 : pas encore figé
+## Mise à jour du 22/11/2026 : l'agent v3 est candidat
+
+La v3 (tri de la demande dans l'étape de plan) remplit les critères d'adoption fixés d'avance : 6 demandes vagues inédites sur 6 reçoivent une question (v2 : 1 sur 6), aucune vraie question du jeu de développement n'est bloquée, rappel et MRR inchangés, injection et panne propres. **Il me manque ton accord pour la figer** : je la rends alors par défaut, je pose une étiquette git et je te donne l'identifiant, ce qui débloque le jugement du jeu de test. Détail dans `docs/02_cadrage.md`, §7.3.
+
+## État de l'agent au 16/11/2026 (historique) : pas encore figé
 
 Les quatre améliorations sont appliquées (agent v2) et l'évaluation du jeu de développement est refaite. Deux choses restent à faire avant de figer l'agent, et elles ne dépendent pas de toi mais du quota Gemini :
 

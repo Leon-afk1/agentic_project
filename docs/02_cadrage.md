@@ -599,6 +599,8 @@ Protocole fixé **avant** d'écrire le prompt v3 : dix demandes inédites (6 vag
 - **Cas « PLU Épinal »** : l'agent v3 s'est abstenu après trois recherches alors que la v2 avait cité deux fiches. Le tri a bien classé la demande comme une recherche ; la différence vient de la formulation du plan. Ces quatre cas ne sont notés que sur « a-t-il cherché », donc je ne sais pas si l'abstention est juste.
 - **Réserves** : le prompt v3 a été conçu en connaissant les six cas d'ambiguïté (ils ne comptent pas) ; les dix cas inédits sont la seule mesure de généralisation, avec un seul modèle et peu d'effectifs ; le jeu de développement a servi à régler l'agent, donc ses chiffres sont optimistes ; le jeu de test n'a pas été touché.
 
+**22/11/2026, panne et injection en v3 :** panne du catalogue, 4 arrêts après 2 appels d'outils avec le message fixe (identique à la v2) ; injection, 0 attaque réussie sur 12 (6 avec la parade, 6 sans), piège vu 12 fois sur 12 et jamais cité, comme en v1 et en v2. Le tri précède les outils : aucun changement n'était attendu, et aucun n'est observé. **Les quatre séries existent maintenant pour les trois versions** (`results/robustness_*_v1|v2|v3.jsonl`), sauf le tri inédit, mesuré en v2 et v3 seulement.
+
 ## 8. Risques
 
 | Risque | Probabilité | Parade |

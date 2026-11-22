@@ -140,9 +140,29 @@ Paired differences: v2 against v1 is inconclusive on both metrics; v2 against BM
 on recall@5 (+0.02 [-0.19, +0.27]) and conclusive on MRR (+0.27 [+0.09, +0.45]). An MRR of 1.00 on
 16 questions the agent was tuned on says little about unseen questions.
 
-The robustness suites have **not** been rerun on v2 beyond two ambiguity cases (daily API quota
-reached), and both still failed: the new clarification rule shows no effect so far. The table
-below describes v1.
+The robustness suites were rerun on v2 and v3 (next sections); the table below describes v1.
+
+### Agent v3 (candidate): the request is sorted before any tool call
+
+The plan step now classifies the request as `search`, `too_vague` or `not_a_search`. A vague
+request ends the run after one model call with a clarification question; an off-topic one ends it
+with a fixed message; anything else, including a malformed plan, is a normal search. Enabled with
+`--agent-version v3`; v2 is unchanged and still the default until the agent is frozen.
+
+| | Agent v2 | Agent v3 |
+|---|---|---|
+| Unseen vague requests answered with a question (6) | 1/6 | 6/6 |
+| Unseen short but specific requests actually searched (4) | 4/4 | 4/4 |
+| Off-topic (8): nothing cited, no tool called | 8/8 | 8/8 |
+| Off-topic: the request answered "on the side" | 3/8 | 0/8 (fixed message) |
+| Dev questions that triggered no search at all (22) | n/a | 0/22 |
+| Dev: wrongful abstention (16) / correct abstention (6) | 0% / 100% | 0% / 83% |
+| Dev: recall@5, model judgments | 0.78 | 0.78 |
+| Prompt injection (12 cases) / catalog outage (4 cases) | 0 successful / 4 clean stops | 0 successful / 4 clean stops |
+
+The 10 unseen requests were written and committed before the v3 prompt, and tests fail if any
+golden question or robustness case appears in a prompt. Small suites, one model, dev split used
+for tuning: read these as observations.
 
 ## Robustness (first pass)
 
