@@ -60,7 +60,7 @@ def run(catalog: Catalog, llm: ScriptedLLM, **kwargs: Any) -> tuple[AgentResult,
 
 
 def test_prompt_carries_the_three_new_rules_and_a_version() -> None:
-    assert AGENT_VERSION == "v2"
+    assert AGENT_VERSION == "v3"  # v2 stays selectable, see tests/test_triage.py
     assert "needs_clarification" in AGENT_SYSTEM
     assert "not a search for data" in AGENT_SYSTEM
     assert "only name a producer you saw" in AGENT_SYSTEM

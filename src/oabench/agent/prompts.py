@@ -5,7 +5,7 @@ They are tuned on the dev questions only, never on the test questions.
 
 # Bumped whenever a prompt or a guardrail changes: results of different versions are
 # never mixed in one file.
-AGENT_VERSION = "v2"
+AGENT_VERSION = "v3"  # frozen on 22 Nov 2026: see tests/test_frozen_agent.py
 
 PLAN_SYSTEM = """\
 You help people find datasets in a French open-data catalog (Grand Est region).
