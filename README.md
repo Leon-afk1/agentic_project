@@ -24,7 +24,7 @@ Work in progress. What exists today:
 | Repository skeleton, lint, type check, tests, CI | done |
 | Portal client (SQLite cache, 1 request/s, bounded retries) and frozen snapshot | done |
 | Read-only MCP server, 4 tools, BM25 search over the snapshot (stdio) | done; tested with the SDK client and by hand in Claude Desktop (15 Nov 2026) |
-| Golden set | 66 validated questions, split frozen (22 dev / 44 test); dev split graded by a human and by a language model, agreement below the pre-set threshold (kappa 0.46 on the independent part), adjudication of the 69 disagreements pending; test split not judged |
+| Golden set | 66 validated questions, split frozen (22 dev / 44 test); dev split graded by a human and a language model, 69 disagreements settled blind by the human; test split not judged |
 | LLM client (Google Gemini, tool calling) and API key handling | done; tool calling checked against the real API with `oabench llm check` |
 | Engines: portal search (as typed, and keywords only), BM25, multilingual embeddings on CPU, hybrid (rank fusion) | done, not yet scored |
 | Pooling, blind judging tool, recall@5 / MRR with bootstrap CIs, abstention rates | code done; no judgment yet, so no result |
@@ -94,33 +94,39 @@ rate limiter and a response cache. `oabench ask` refuses questions of the frozen
 
 ## First results (provisional)
 
-Dev split only (22 questions: 16 with an answer, 6 without). Relevance was graded by a language
-model (Claude), not by a human: `data/golden/judgments_llm_claude.jsonl`. The agent was tuned on
-these same questions, so its numbers are optimistic. Nothing here has been measured on the test
-split yet.
+Dev split only (22 questions: 16 with an answer, 6 without). Relevance judgments: the annotator
+and a language model (Claude) graded every candidate separately, then the annotator settled each
+of the 69 disagreements without knowing whose grade was whose (`data/golden/judgments_adjudicated.jsonl`).
+The agent was tuned on these same questions, so its numbers are optimistic. The test split has
+not been judged or evaluated.
 
 | System | Recall@5 [95% CI] | MRR [95% CI] | Correct abstention (6) | Wrongful abstention (16) |
 |---|---|---|---|---|
 | Portal search | 0.19 [0.00, 0.38] | 0.19 [0.00, 0.38] | 100% | 81% |
 | Portal search, keywords only | 0.19 [0.00, 0.38] | 0.19 [0.00, 0.38] | 83% | 81% |
-| Embeddings | 0.50 [0.25, 0.75] | 0.39 [0.19, 0.61] | 83% | 25% |
-| Hybrid (RRF) | 0.73 [0.53, 0.91] | 0.61 [0.40, 0.80] | not measured | not measured |
-| BM25 | 0.76 [0.57, 0.92] | 0.73 [0.55, 0.91] | 67% | 19% |
-| Agent (`gemini-3.5-flash-lite` over BM25) | 0.75 [0.59, 0.91] | 0.94 [0.81, 1.00] | 100% | 0% |
-| Agent (`gemini-3.5-flash-lite` over hybrid) | 0.67 [0.48, 0.87] | 0.88 [0.69, 1.00] | 83% | 6% |
-| Agent (`gemini-3.1-flash-lite` over BM25) | 0.67 [0.47, 0.86] | 0.91 [0.75, 1.00] | 83% | 6% |
+| Embeddings | 0.46 [0.23, 0.69] | 0.39 [0.19, 0.61] | 83% | 25% |
+| Hybrid (RRF) | 0.65 [0.48, 0.82] | 0.67 [0.47, 0.86] | not measured | not measured |
+| BM25 | 0.76 [0.57, 0.91] | 0.80 [0.59, 0.97] | 67% | 19% |
+| Agent v2 (`gemini-3.5-flash-lite` over BM25) | 0.67 [0.53, 0.82] | 1.00 [1.00, 1.00] | 100% | 0% |
+| Agent v3 (same, request sorted first) | 0.65 [0.51, 0.79] | 1.00 [1.00, 1.00] | 83% | 0% |
 
-Main agent configuration (first agent row): 77% of cited records relevant, none invented, 5.5 model calls and 3.8 tool calls per
-question, 0.0052 USD per question at list price, latency 7.2 s median and 22.9 s at the 95th
-percentile (rate-limit waits excluded; that 95th percentile may include pauses between retries
-after provider errors, a measurement flaw fixed since). No difference between the three agent
-configurations is conclusive on 16 questions.
+Cited records: 83% relevant, none invented, 3.7 tool calls and 5.5 model calls per question,
+0.0054 USD per question at list price (v2), median latency 8.2 s (rate-limit waits excluded).
+Earlier agent configurations (v1 prompts, over the hybrid engine, with a second model) are in
+`results/dev_table_adjudicated_other_configs_v1.txt`.
 
-How to read it: the only conclusive difference in recall is the portal search against BM25
-(-0.58, interval [-0.80, -0.34]). The agent does not improve recall@5 over BM25, the engine it
-searches with; what it adds is ranking a good dataset first, citing few useless records, and
-saying when the catalog has nothing. Abstention thresholds of BM25 and embeddings were tuned and
-measured on the same questions. With 16 and 6 questions, intervals are wide.
+How to read it, on paired differences over the 16 answerable questions:
+- the portal search and the embeddings are conclusively below BM25 in recall@5 (-0.57 and -0.30);
+- the agent is **not** conclusively different from BM25 in recall@5 (-0.09, interval [-0.28, +0.14]);
+- the agent **is** conclusively better in MRR (+0.20, interval [+0.03, +0.41]): it puts a relevant
+  dataset first on every answerable dev question, BM25 does not;
+- it cites 1.9 records per question, which the recall@5 definition penalises;
+- the sign of the recall difference depends on who graded (model alone: +0.02; annotator alone:
+  -0.18; adjudicated: -0.09), so no recall claim is made for the agent;
+- abstention thresholds of BM25 and embeddings were tuned and measured on the same questions.
+
+With 16 and 6 questions, intervals are wide. 189 of the 363 graded pairs are identical to the
+model's grade, probably accepted in review mode, so they were not graded independently.
 
 ### Agent v2
 

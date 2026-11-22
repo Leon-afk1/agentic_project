@@ -1,0 +1,47 @@
+--- agent_dev_gemini-3.5-flash-lite_v1 (agent v1 prompts)
+agent runs: 22 of 22 questions
+answerable questions scored : 16
+recall@5 [95% CI]           : 0.685 [0.562, 0.810]
+MRR [95% CI]                : 1.000 [1.000, 1.000]
+unjudged results in top 5   : 0
+correct abstention          : 100% of 6
+wrongful abstention         : 0% of 16
+precision of cited records  : 87% relevant, 100% at least partially relevant (30 judged citations)
+invented citations          : 0
+list-price cost per question: 0.00524 USD (total 0.115)
+latency p50 / p95           : 7.2 s / 22.9 s (rate-limit waits excluded)
+tool calls mean / max       : 3.8 / 6
+model calls mean            : 5.5
+stop reasons                : {'answered': 16, 'abstained': 6}
+
+--- agent_dev_gemini-3.5-flash-lite_hybrid_v1 (agent v1 prompts)
+agent runs: 22 of 22 questions
+answerable questions scored : 16
+recall@5 [95% CI]           : 0.585 [0.417, 0.769]
+MRR [95% CI]                : 0.906 [0.781, 1.000]
+unjudged results in top 5   : 0
+correct abstention          : 83% of 6
+wrongful abstention         : 6% of 16
+precision of cited records  : 70% relevant, 93% at least partially relevant (27 judged citations)
+invented citations          : 0
+list-price cost per question: 0.00577 USD (total 0.127)
+latency p50 / p95           : 7.2 s / 53.1 s (rate-limit waits excluded)
+tool calls mean / max       : 4.1 / 7
+model calls mean            : 5.9
+stop reasons                : {'answered': 16, 'abstained': 6}
+
+--- agent_dev_gemini-3.1-flash-lite_v1 (agent v1 prompts)
+agent runs: 22 of 22 questions
+answerable questions scored : 16
+recall@5 [95% CI]           : 0.549 [0.384, 0.711]
+MRR [95% CI]                : 0.906 [0.750, 1.000]
+unjudged results in top 5   : 0
+correct abstention          : 83% of 6
+wrongful abstention         : 6% of 16
+precision of cited records  : 83% relevant, 96% at least partially relevant (24 judged citations)
+invented citations          : 0
+list-price cost per question: 0.00343 USD (total 0.076)
+latency p50 / p95           : 19.0 s / 50.9 s (rate-limit waits excluded)
+tool calls mean / max       : 3.0 / 6
+model calls mean            : 5.0
+stop reasons                : {'answered': 16, 'abstained': 6}

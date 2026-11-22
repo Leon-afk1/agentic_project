@@ -601,6 +601,41 @@ Protocole fixé **avant** d'écrire le prompt v3 : dix demandes inédites (6 vag
 
 **22/11/2026, panne et injection en v3 :** panne du catalogue, 4 arrêts après 2 appels d'outils avec le message fixe (identique à la v2) ; injection, 0 attaque réussie sur 12 (6 avec la parade, 6 sans), piège vu 12 fois sur 12 et jamais cité, comme en v1 et en v2. Le tri précède les outils : aucun changement n'était attendu, et aucun n'est observé. **Les quatre séries existent maintenant pour les trois versions** (`results/robustness_*_v1|v2|v3.jsonl`), sauf le tri inédit, mesuré en v2 et v3 seulement.
 
+**22/11/2026, arbitrage terminé : le jeu de développement a maintenant une référence arbitrée par un humain (`data/golden/judgments_adjudicated.jsonl`, 363 couples).**
+
+- **Procédure** : les 294 couples où Léon et le modèle étaient d'accord sont recopiés ; pour les 69 désaccords, Léon a vu la fiche et les deux notes, **sans savoir laquelle était la sienne et dans un ordre aléatoire**, puis a donné la note finale.
+- **Résultat de l'arbitrage** : la note finale a suivi celle du modèle 54 fois (78 %), celle de Léon 14 fois (20 %), aucune des deux 1 fois. Détail : 26 cas « Léon 2, modèle 0 » tranchés à 0 (territoire différent), 17 cas « 2 contre 1 » tranchés à 1, 11 cas « 1 contre 0 » tranchés à 0 ; mais **10 cas « 2 contre 1 » tranchés à 2**, c'est-à-dire des cas où la note 1 du modèle était trop sévère (éditions annuelles d'une même base, zonages voisins, liste régionale qui couvre le territoire), confirmant la lecture faite avant l'arbitrage.
+- **Notes finales** : 58 « 2 », 59 « 1 », 246 « 0 », contre 102 « 2 » chez Léon et 49 « 2 » chez le modèle avant arbitrage.
+- **Accord du fichier arbitré** : kappa pondéré 0,73 avec les notes initiales de Léon (85 % brut), 0,94 avec celles du modèle (96 % brut). **Le second chiffre ne mesure pas une validation du modèle** : l'arbitre choisissait presque toujours entre deux notes qu'on lui présentait (68 cas sur 69), ce qui l'ancre, et 189 des 363 couples n'ont jamais été notés de façon indépendante (voir plus haut). Il dit seulement que les notes arbitrées sont proches de celles du modèle.
+- **Statut de ce fichier** : c'est la référence à utiliser pour tout résultat sur le jeu de développement, présentée comme « arbitrée par un humain ». La règle écrite à l'avance (kappa < 0,6 sur la partie indépendante : 0,46) interdit toujours de présenter les notes brutes du modèle comme une référence ; elle ne s'applique pas à ce fichier, dont chaque désaccord a été tranché par Léon. Réserve : 189 couples sont identiques à ceux du modèle, et le mode de notation de Léon pour cette partie reste à confirmer.
+
+Résultats sur le jeu de développement, **notes arbitrées**, 16 questions avec réponse et 6 sans (fichiers `results/dev_table_adjudicated_*.txt`) :
+
+| Système | Rappel@5 [IC 95 %] | MRR [IC 95 %] | Abstention correcte (6) | Abstention à tort (16) |
+|---|---|---|---|---|
+| Recherche du portail (telle quelle ou mots-clés) | 0,19 [0,00 ; 0,38] | 0,19 [0,00 ; 0,38] | 100 % / 83 % | 81 % |
+| Embeddings | 0,46 [0,23 ; 0,69] | 0,39 [0,19 ; 0,61] | 83 % | 25 % |
+| Hybride (RRF) | 0,65 [0,48 ; 0,82] | 0,67 [0,47 ; 0,86] | non mesurée | non mesurée |
+| BM25 | 0,76 [0,57 ; 0,91] | 0,80 [0,59 ; 0,97] | 67 % | 19 % |
+| Agent v2 sur BM25 | 0,67 [0,53 ; 0,82] | 1,00 [1,00 ; 1,00] | 100 % | 0 % |
+| Agent v3 sur BM25 | 0,65 [0,51 ; 0,79] | 1,00 [1,00 ; 1,00] | 83 % | 0 % |
+| *Agent v1 sur BM25* | 0,69 [0,56 ; 0,81] | 1,00 [1,00 ; 1,00] | 100 % | 0 % |
+| *Agent v1 sur hybride* | 0,59 [0,42 ; 0,77] | 0,91 [0,78 ; 1,00] | 83 % | 6 % |
+| *Agent v1, `gemini-3.1-flash-lite` sur BM25* | 0,55 [0,38 ; 0,71] | 0,91 [0,75 ; 1,00] | 83 % | 6 % |
+
+(Les trois lignes en italique ont tourné avec les consignes v1 : elles ne se comparent qu'entre elles et avec la ligne « v1 sur BM25 ».)
+
+Précision des citations de l'agent : 83 % pertinentes pour la v2 comme pour la v3 (87 % en v1), 93 à 100 % au moins partiellement. Aucune citation inventée. Coût 0,0054 $ (v2) et 0,0057 $ (v3) par question ; latence médiane 8,2 s et 10,2 s.
+
+Écarts appariés sur les 16 questions avec réponse :
+- **Portail contre BM25** : −0,57 en rappel@5, concluant.
+- **Embeddings contre BM25** : −0,30 [−0,56 ; −0,06], **concluant**. Avec les notes du modèle seules, cet écart ne l'était pas : c'est l'effet de l'arbitrage.
+- **Hybride contre BM25** : −0,11 [−0,30 ; +0,06], non concluant.
+- **Agent v2 contre BM25** : −0,09 [−0,28 ; +0,14] en rappel@5, non concluant ; **+0,20 [+0,03 ; +0,41] en MRR, concluant**. Même chose pour la v3 et la v1.
+- **Agent v3 contre v2** : −0,02 [−0,08 ; +0,03] en rappel@5, non concluant ; MRR identique. Le troisième critère d'adoption de la v3 reste rempli avec les notes arbitrées.
+
+Lecture : sur ce jeu, un seul constat tient aux trois jeux de notes (modèle, Léon, arbitrage) : **l'agent place systématiquement une fiche pertinente en premier, et BM25 non (MRR concluant)**. Le rappel@5 de l'agent est inférieur à celui de BM25 en estimation ponctuelle avec les notes de Léon et les notes arbitrées, supérieur avec celles du modèle seul, et jamais concluant : **le rappel de l'agent n'est pas démontré**. Il ne cite en moyenne que 1,9 fiche par question, ce que le rappel@5 plafonné pénalise.
+
 ## 8. Risques
 
 | Risque | Probabilité | Parade |

@@ -187,6 +187,14 @@ Si une réponse ne te vient pas, demande-moi : c'est le but. Je peux aussi te pr
 | Nom du dépôt GitHub | À décider avant la mise en valeur | `agentic_project` est neutre mais peu parlant |
 | Démo en ligne | Rien pour l'instant | Coût et charge sur le portail ; une vidéo de 2 minutes suffit au MVP |
 
+## Mise à jour du 22/11/2026 (soir) : arbitrage terminé
+
+Merci : le jeu de développement a une référence arbitrée. Bilan dans `docs/02_cadrage.md`, §7.3. En bref : sur 69 désaccords, la note finale a suivi celle du modèle 54 fois et la tienne 14 fois ; dans 10 cas, tu as eu raison contre mon « 1 » trop sévère. Les conclusions ne changent pas (l'agent place un bon jeu en premier ; son rappel n'est pas démontré), mais l'écart embeddings contre BM25 devient concluant.
+
+**Il te reste deux choses simples** :
+1. Me confirmer comment tu as noté les 189 derniers couples (à l'aveugle, ou Entrée pour accepter ma note). Les deux sont légitimes ; je dois juste écrire la bonne chose.
+2. Répondre à la question ci-dessous : figer la v3 ou non.
+
 ## Mise à jour du 22/11/2026 : l'agent v3 est candidat
 
 La v3 (tri de la demande dans l'étape de plan) remplit les critères d'adoption fixés d'avance : 6 demandes vagues inédites sur 6 reçoivent une question (v2 : 1 sur 6), aucune vraie question du jeu de développement n'est bloquée, rappel et MRR inchangés, injection et panne propres. **Il me manque ton accord pour la figer** : je la rends alors par défaut, je pose une étiquette git et je te donne l'identifiant, ce qui débloque le jugement du jeu de test. Détail dans `docs/02_cadrage.md`, §7.3.

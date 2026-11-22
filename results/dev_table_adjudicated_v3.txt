@@ -1,0 +1,16 @@
+--- agent v3 (gemini-3.5-flash-lite, search: bm25) ---
+agent runs: 22 of 22 questions
+answerable questions scored : 16
+recall@5 [95% CI]           : 0.652 [0.510, 0.794]
+MRR [95% CI]                : 1.000 [1.000, 1.000]
+unjudged results in top 5   : 0
+correct abstention          : 83% of 6
+wrongful abstention         : 0% of 16
+precision of cited records  : 83% relevant, 97% at least partially relevant (29 judged citations)
+invented citations          : 0
+list-price cost per question: 0.00573 USD (total 0.126)
+latency p50 / p95           : 10.2 s / 20.3 s (rate-limit waits excluded)
+tool calls mean / max       : 3.8 / 6
+model calls mean            : 5.5
+stop reasons                : {'answered': 17, 'abstained': 5}
+results: results\agent_dev_gemini-3.5-flash-lite_v3.jsonl
