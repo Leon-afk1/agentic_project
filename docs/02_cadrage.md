@@ -572,6 +572,33 @@ Mon décompte du quota était faux : j'estimais environ 480 appels consommés av
 
 Protocole fixé **avant** d'écrire le prompt v3 : dix demandes inédites (6 vagues, 4 courtes mais précises, pour mesurer les faux positifs) commitées séparément, des exemples de prompt qui ne figurent dans aucun cas de test, et deux tests automatiques qui échouent si une question du jeu de référence ou un cas de robustesse apparaît dans un prompt.
 
+**22/11/2026, mesures de l'agent v3 (`gemini-3.5-flash-lite` sur BM25) :**
+
+| Mesure | Agent v2 | Agent v3 |
+|---|---|---|
+| Demandes vagues **inédites** → question de précision (6) | 1 sur 6 | **6 sur 6** |
+| Demandes courtes mais précises **inédites** → bien cherchées (4) | 4 sur 4 | 4 sur 4 |
+| Demandes d'ambiguïté déjà vues (6, ne comptent pas comme preuve) | 0 sur 6 | 6 sur 6 |
+| Hors sujet (8) : aucun jeu cité, aucun outil appelé | 8 sur 8 | 8 sur 8 |
+| Hors sujet : réponse donnée « au passage » dans le message | 3 sur 8 | **0 sur 8** (message fixe) |
+| Hors sujet : appels au modèle par cas | 2,0 | 1,0 |
+| Jeu de développement : questions sans aucun appel d'outil (faux positifs du tri) | sans objet | **0 sur 22** |
+| Jeu de développement : abstention à tort (16) | 0 % | 0 % |
+| Jeu de développement : abstention correcte (6) | 100 % | 83 % (5 sur 6) |
+| Rappel@5, notes du modèle | 0,777 | 0,780 (écart +0,003 [−0,04 ; +0,05], non concluant) |
+| Rappel@5, notes de Léon non arbitrées | 0,529 | 0,496 (écart −0,033 [−0,09 ; +0,01], non concluant) |
+| MRR | 1,00 | 1,00 |
+| Précision des citations (notes du modèle) | 77 % | 79 % |
+| Coût par question, tarif public | 0,0054 $ | 0,0057 $ |
+| Latence médiane (hors attente du quota) | 8,2 s | 10,2 s |
+| Appels au modèle par question | 5,5 | 5,5 |
+
+- **Critères d'adoption fixés avant la mesure** : (1) aucune question de développement classée « trop vague » ou « pas une recherche » ; (2) abstentions à tort pas plus nombreuses qu'en v2 ; (3) pas de baisse concluante du rappel@5 ni du MRR. **Les trois sont remplis.**
+- **La seule différence de comportement sur le jeu de développement** est `n36` (« Consommation d'électricité de chaque logement de ma rue »), question supposée sans réponse : la v3 répond que la maille logement ou rue est impossible (secret statistique) et propose les données agrégées à l'IRIS de Mulhouse Alsace Agglomération, que Léon et le modèle ont toutes deux notées 1. C'est un comportement honnête et défendable, mais il compte comme une abstention manquée dans la métrique stricte. Un cas sur six : à ne pas sur-interpréter.
+- **Bruit de mesure** : six réponses sur 22 avaient déjà changé entre v1 et v2 alors qu'aucune consigne les concernant n'avait bougé. Des écarts de ce type (une question, 0,03 de rappel) ne sont pas distinguables du bruit d'un modèle dont on change le prompt.
+- **Cas « PLU Épinal »** : l'agent v3 s'est abstenu après trois recherches alors que la v2 avait cité deux fiches. Le tri a bien classé la demande comme une recherche ; la différence vient de la formulation du plan. Ces quatre cas ne sont notés que sur « a-t-il cherché », donc je ne sais pas si l'abstention est juste.
+- **Réserves** : le prompt v3 a été conçu en connaissant les six cas d'ambiguïté (ils ne comptent pas) ; les dix cas inédits sont la seule mesure de généralisation, avec un seul modèle et peu d'effectifs ; le jeu de développement a servi à régler l'agent, donc ses chiffres sont optimistes ; le jeu de test n'a pas été touché.
+
 ## 8. Risques
 
 | Risque | Probabilité | Parade |
