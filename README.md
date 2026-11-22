@@ -126,7 +126,10 @@ How to read it, on paired differences over the 16 answerable questions:
 - abstention thresholds of BM25 and embeddings were tuned and measured on the same questions.
 
 With 16 and 6 questions, intervals are wide. 189 of the 363 graded pairs are identical to the
-model's grade, probably accepted in review mode, so they were not graded independently.
+model's grade. The annotator reports sessions of both kinds (blind, and Enter to accept the
+model's grade) that were not recorded per pair, so no dev pair can be certified as graded
+independently; this most likely inflates the measured agreement. Grades written since carry a
+`mode` field (blind, review_accepted, review_changed, adjudicated).
 
 ### Agent v2
 

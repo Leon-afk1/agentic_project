@@ -191,9 +191,7 @@ Si une réponse ne te vient pas, demande-moi : c'est le but. Je peux aussi te pr
 
 Merci : le jeu de développement a une référence arbitrée. Bilan dans `docs/02_cadrage.md`, §7.3. En bref : sur 69 désaccords, la note finale a suivi celle du modèle 54 fois et la tienne 14 fois ; dans 10 cas, tu as eu raison contre mon « 1 » trop sévère. Les conclusions ne changent pas (l'agent place un bon jeu en premier ; son rappel n'est pas démontré), mais l'écart embeddings contre BM25 devient concluant.
 
-**Il te reste deux choses simples** :
-1. Me confirmer comment tu as noté les 189 derniers couples (à l'aveugle, ou Entrée pour accepter ma note). Les deux sont légitimes ; je dois juste écrire la bonne chose.
-2. Répondre à la question ci-dessous : figer la v3 ou non.
+**Réponses reçues** : tu as mêlé notation à l'aveugle et acceptation avec Entrée, sans trace par couple (noté dans le cadrage) ; tu as demandé de figer la v3.
 
 ## Mise à jour du 22/11/2026 : l'agent v3 est candidat
 
