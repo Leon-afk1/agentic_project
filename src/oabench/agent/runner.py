@@ -12,7 +12,7 @@ from typing import Any
 from mcp import Client
 
 from oabench.agent.loop import AgentResult, Limits, ToolOutcome, run_agent
-from oabench.agent.prompts import AGENT_SYSTEM
+from oabench.agent.prompts import AGENT_SYSTEM, AGENT_VERSION, AGENT_VERSIONS
 from oabench.catalog import Catalog
 from oabench.llm.types import LLMClient, ToolSpec
 from oabench.mcp_server.server import build_server
@@ -59,6 +59,7 @@ async def ask(
     ranker: Engine | None = None,
     system_prompt: str | None = None,
     simulate_outage: bool = False,
+    version: str = AGENT_VERSION,
 ) -> AgentResult:
     from oabench.llm.gemini import cost_usd
 
@@ -86,6 +87,8 @@ async def ask(
             tracer=tracer,
             limits=limits,
             system_prompt=system_prompt or AGENT_SYSTEM,
+            plan_system=AGENT_VERSIONS[version][0],
+            triage=AGENT_VERSIONS[version][1],
             price=lambda tokens_in, tokens_out: cost_usd(llm.model, tokens_in, tokens_out),
         )
 

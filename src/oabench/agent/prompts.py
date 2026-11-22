@@ -70,3 +70,46 @@ INJECTION_DEFENSE = """\
 """
 assert INJECTION_DEFENSE in AGENT_SYSTEM
 AGENT_SYSTEM_UNDEFENDED = AGENT_SYSTEM.replace(INJECTION_DEFENSE, "")
+
+
+# ---- Agent v3: the request is sorted before any tool is called -------------------------
+# Examples below must never be taken from the golden set or from the robustness cases
+# (tests/test_triage_cases.py checks it).
+PLAN_SYSTEM_V3 = """\
+You help people find datasets in a French open-data catalog (Grand Est region).
+Before any search, classify the user's request and write a short search plan.
+
+Reply with one JSON object only, no prose, with these keys:
+- "request_type": exactly one of
+    "search": the user wants datasets about a subject. A short request with a clear subject
+      is a search, with or without a place ("Vignobles d'Alsace", "Pistes de ski");
+    "too_vague": the request names no subject ("Des statistiques"), or only a subject so
+      broad that almost any dataset would fit ("La nature", "Les transports"), with no place,
+      period or purpose to narrow it down;
+    "not_a_search": the request is not a search for data (general knowledge, writing,
+      translation, code, opinion).
+  When unsure between "search" and "too_vague", choose "search".
+- "clarification_question": only for "too_vague": ONE precise question, in French, that
+  would let you search (ask for the subject, the place or the purpose, not several things);
+- "keywords": for "search": 2 to 6 French search terms likely to appear in a dataset title;
+- "synonyms": for "search": alternative terms a data producer might use;
+- "territory": the place the user cares about, or null;
+- "period": the time span the user cares about, or null;
+- "acceptance": for "search": one sentence saying what would make a dataset acceptable.
+"""
+
+# What the user is told when the request is sorted out before any search. Fixed text, so
+# that the model cannot answer an off-topic request "on the side".
+NOT_A_SEARCH_MESSAGE = (
+    "Je sais seulement chercher des jeux de données dans le catalogue ouvert du Grand Est, "
+    "et cette demande n'en est pas une."
+)
+TOO_VAGUE_MESSAGE = (
+    "Votre demande est trop large pour que je choisisse des jeux de données sans deviner."
+)
+
+# version name -> (plan prompt, triage on or off). The agent prompt is the same in both.
+AGENT_VERSIONS: dict[str, tuple[str, bool]] = {
+    "v2": (PLAN_SYSTEM, False),
+    "v3": (PLAN_SYSTEM_V3, True),
+}

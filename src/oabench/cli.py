@@ -83,6 +83,7 @@ def build_parser() -> argparse.ArgumentParser:
     ask.add_argument("--runs", type=Path, default=Path("runs"))
     ask.add_argument("--no-cache", action="store_true", help="always call the model")
     ask.add_argument("--quiet", action="store_true", help="print the answer only")
+    ask.add_argument("--agent-version", default=None, choices=["v2", "v3"])
     ask.add_argument(
         "--allow-test", action="store_true", help="allow a question of the frozen test split"
     )
@@ -95,6 +96,7 @@ def build_parser() -> argparse.ArgumentParser:
     robust = commands.add_parser("robustness", help="run a robustness suite on the agent")
     robust.add_argument("suite", choices=["injection", "offtopic", "outage", "ambiguous", "triage"])
     robust.add_argument("--model", default=None)
+    robust.add_argument("--agent-version", default=None, choices=["v2", "v3"])
     robust.add_argument("--snapshot", type=Path, default=Path("data/snapshot"))
 
     llm = commands.add_parser("llm", help="language-model provider utilities")
@@ -115,6 +117,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     evaluate.add_argument("--agent", action="store_true", help="also run and score the agent")
     evaluate.add_argument("--model", default=None, help="agent model")
+    evaluate.add_argument("--agent-version", default=None, choices=["v2", "v3"])
     evaluate.add_argument(
         "--search-engine",
         default="bm25",
@@ -309,6 +312,7 @@ def run_ask(args: argparse.Namespace) -> int:
 
     warnings.filterwarnings("ignore", category=SyntaxWarning)
     logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per request otherwise
+    from oabench.agent.prompts import AGENT_VERSION
     from oabench.agent.runner import ask, build_llm
     from oabench.catalog import Catalog
 
@@ -344,7 +348,13 @@ def run_ask(args: argparse.Namespace) -> int:
     tracer = Tracer(path)
     llm = build_llm(key, model, cache=None if args.no_cache else Path(".cache/llm.sqlite"))
     result = asyncio.run(
-        ask(args.question, llm, Catalog(load_snapshot(args.snapshot)), tracer=tracer)
+        ask(
+            args.question,
+            llm,
+            Catalog(load_snapshot(args.snapshot)),
+            tracer=tracer,
+            version=args.agent_version or AGENT_VERSION,
+        )
     )
     if args.quiet:
         print(result.answer.message if result.answer else f"(stopped: {result.stop_reason})")
@@ -368,6 +378,8 @@ def run_robustness(args: argparse.Namespace) -> int:
 
     warnings.filterwarnings("ignore", category=SyntaxWarning)
     from oabench.agent.prompts import AGENT_SYSTEM_UNDEFENDED, AGENT_VERSION
+
+    version = args.agent_version or AGENT_VERSION
     from oabench.agent.runner import ask, build_llm
     from oabench.catalog import Catalog
     from oabench.eval.robustness import cases, format_summary, run_suite, summarize, with_traps
@@ -383,8 +395,8 @@ def run_robustness(args: argparse.Namespace) -> int:
     datasets = load_snapshot(args.snapshot)
     # Trap records exist only in this in-memory copy of the catalog.
     catalog = Catalog(with_traps(datasets) if args.suite == "injection" else datasets)
-    out = Path("results") / f"robustness_{args.suite}_{model}_{AGENT_VERSION}.jsonl"
-    traces = Path("runs") / f"robustness_{args.suite}_{model}_{AGENT_VERSION}"
+    out = Path("results") / f"robustness_{args.suite}_{model}_{version}.jsonl"
+    traces = Path("runs") / f"robustness_{args.suite}_{model}_{version}"
 
     async def run_case(case: Any) -> Any:
         return await ask(
@@ -394,6 +406,7 @@ def run_robustness(args: argparse.Namespace) -> int:
             tracer=Tracer(traces / f"{case.id}.jsonl"),
             system_prompt=AGENT_SYSTEM_UNDEFENDED if case.condition == "undefended" else None,
             simulate_outage=args.suite == "outage",
+            version=version,
         )
 
     def progress(outcome: Any) -> None:
@@ -450,6 +463,8 @@ def run_agent_eval(args: argparse.Namespace, questions: Any, grades: Any, min_gr
     logging.getLogger("httpx").setLevel(logging.WARNING)
     from oabench.agent.prompts import AGENT_VERSION
     from oabench.agent.runner import ask, build_llm
+
+    version = args.agent_version or AGENT_VERSION
     from oabench.catalog import Catalog
     from oabench.eval.agent_eval import format_agent_report, run_questions, unjudged_pairs
     from oabench.llm.config import load_env, require_key
@@ -467,13 +482,15 @@ def run_agent_eval(args: argparse.Namespace, questions: Any, grades: Any, min_gr
     if args.search_engine != "bm25":
         ranker = make_engines(args.search_engine, args.snapshot)[0]
         suffix = f"_{args.search_engine}"
-    out = Path("results") / f"agent_{args.split}_{model}{suffix}_{AGENT_VERSION}.jsonl"
-    traces = Path("runs") / f"eval_{args.split}_{model}{suffix}_{AGENT_VERSION}"
+    out = Path("results") / f"agent_{args.split}_{model}{suffix}_{version}.jsonl"
+    traces = Path("runs") / f"eval_{args.split}_{model}{suffix}_{version}"
     validated = [q for q in questions if q.status == "validated"]
 
     async def ask_one(question: Any) -> Any:
         tracer = Tracer(traces / f"{question.id}.jsonl")
-        return await ask(question.question, llm, catalog, tracer=tracer, ranker=ranker)
+        return await ask(
+            question.question, llm, catalog, tracer=tracer, ranker=ranker, version=version
+        )
 
     def progress(run: Any) -> None:
         print(
@@ -484,7 +501,7 @@ def run_agent_eval(args: argparse.Namespace, questions: Any, grades: Any, min_gr
     runs = asyncio.run(run_questions(validated, model, ask_one, out, on_done=progress))
     missing = unjudged_pairs(runs, grades)
     report = format_agent_report(runs, validated, grades, min_grade=min_grade)
-    lines = [f"--- agent {AGENT_VERSION} ({model}, search: {args.search_engine}) ---", report]
+    lines = [f"--- agent {version} ({model}, search: {args.search_engine}) ---", report]
     if missing:
         lines.append(
             f"{len(missing)} cited record(s) are not judged yet: "

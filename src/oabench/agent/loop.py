@@ -17,7 +17,14 @@ from typing import Any, Literal
 from pydantic import ValidationError
 
 from oabench.agent.answer import SUBMIT_ANSWER, AgentAnswer
-from oabench.agent.prompts import AGENT_SYSTEM, FINAL_STEP, NUDGE, PLAN_SYSTEM
+from oabench.agent.prompts import (
+    AGENT_SYSTEM,
+    FINAL_STEP,
+    NOT_A_SEARCH_MESSAGE,
+    NUDGE,
+    PLAN_SYSTEM,
+    TOO_VAGUE_MESSAGE,
+)
 from oabench.llm.types import LLMClient, LLMError, LLMResponse, Message, ToolCall, ToolSpec
 from oabench.retrieval.text import fold
 from oabench.tracing.tracer import Tracer
@@ -120,6 +127,27 @@ def collect_uuids(payload: Any) -> set[str]:
     return found
 
 
+def triage_answer(plan: dict[str, Any]) -> AgentAnswer | None:
+    """An early, fixed-text answer when the plan sorts the request out, else None.
+
+    Fails open: only the two exact request types, with a usable question for
+    "too_vague", end the run here. A missing, misspelled or unexpected value means a
+    normal search, so that a malformed plan can never block a legitimate request.
+    """
+    kind = plan.get("request_type")
+    if kind == "not_a_search":
+        return AgentAnswer(status="abstained", message=NOT_A_SEARCH_MESSAGE)
+    if kind == "too_vague":
+        question = plan.get("clarification_question")
+        if isinstance(question, str) and question.strip():
+            return AgentAnswer(
+                status="needs_clarification",
+                message=TOO_VAGUE_MESSAGE,
+                clarification_question=question.strip()[:300],
+            )
+    return None
+
+
 def collect_names(payload: Any) -> set[str]:
     """Organisation names found in a tool result ("organizations" lists, "name" fields)."""
     found: set[str] = set()
@@ -170,6 +198,8 @@ async def run_agent(
     clock: Callable[[], float] = time.perf_counter,
     price: Callable[[int, int], float | None] | None = None,
     system_prompt: str = AGENT_SYSTEM,
+    plan_system: str = PLAN_SYSTEM,
+    triage: bool = False,
 ) -> AgentResult:
     limits = limits or Limits()
     tracer = tracer or Tracer()
@@ -258,9 +288,15 @@ async def run_agent(
 
     try:
         # 1. Plan: one call without tools.
-        planning = call_model(PLAN_SYSTEM, [Message("user", text=question)], [])
+        planning = call_model(plan_system, [Message("user", text=question)], [])
         result.plan = parse_plan(planning.text)
         tracer.emit("plan", plan=result.plan)
+
+        # Triage happens before any tool call: no catalog text can influence it.
+        early = triage_answer(result.plan) if triage else None
+        if early is not None:
+            result.answer = early
+            return finish(early.status)
 
         plan_text = json.dumps(result.plan, ensure_ascii=False)
         messages = [Message("user", text=f"Request: {question}\n\nYour search plan: {plan_text}")]
