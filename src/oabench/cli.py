@@ -56,6 +56,9 @@ def build_parser() -> argparse.ArgumentParser:
     # agent) only adds its own top 5: `golden pool --engines hybrid --depth 5`.
     pool.add_argument("--engines", default="bm25,portal,portal_keywords,embeddings")
     pool.add_argument("--depth", type=int, default=10)
+    pool_agent = actions.add_parser("pool-agent", help="add an agent run's citations to the pool")
+    pool_agent.add_argument("runs", type=Path, help="agent results file (jsonl)")
+    pool_agent.add_argument("--name", required=True, help="name recorded in the pool")
     adj = actions.add_parser("adjudicate", help="settle disagreements between two judgment files")
     adj.add_argument("first")
     adj.add_argument("second")
@@ -252,6 +255,33 @@ def run_golden(args: argparse.Namespace) -> int:
         print(f"final = {args.second:<22}: {outcome.sided_second}")
         print(f"final = neither     : {outcome.neither}")
         print(f"still to settle     : {outcome.unsettled}")
+        return 0
+    elif args.action == "pool-agent":
+        from collections import Counter
+
+        from oabench.eval.agent_eval import load_runs
+        from oabench.eval.pool import (
+            JUDGMENTS_FILE,
+            POOL_FILE,
+            add_cited,
+            load_judgments,
+            load_pool,
+            pending,
+            save_pool,
+        )
+
+        pool_path = args.file.parent / POOL_FILE
+        before = load_pool(pool_path)
+        rankings = {run.question_id: run.ranking for run in load_runs(args.runs)}
+        pool = add_cited(before, rankings, args.name)
+        save_pool(pool_path, pool)
+        split_of = {q.id: q.split or "?" for q in load_questions(args.file)}
+        unjudged = pending(pool, load_judgments(args.file.parent / JUDGMENTS_FILE))
+        print(f"candidates added : {len(pool) - len(before)}")
+        # Counts by split only: individual answers of the test split are not looked at.
+        print(
+            "still to judge   :", dict(Counter(split_of.get(c.question_id, "?") for c in unjudged))
+        )
         return 0
     elif args.action == "agreement":
         from oabench.eval.agreement import compare, format_agreement

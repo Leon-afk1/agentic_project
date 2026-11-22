@@ -96,6 +96,28 @@ def build_pool(
     return sorted(pool.values(), key=lambda c: (c.question_id, c.uuid))
 
 
+def add_cited(
+    existing: Sequence[Candidate],
+    rankings: Mapping[str, Sequence[str]],
+    name: str,
+    *,
+    depth: int = 5,
+) -> list[Candidate]:
+    """Add what a system cited to the pool, so that it gets judged before scoring.
+
+    `rankings` maps a question id to the records the system recommended, best first.
+    Candidates already in the pool only gain the system's name and rank.
+    """
+    pool: dict[tuple[str, str], Candidate] = {(c.question_id, c.uuid): c for c in existing}
+    for question_id, uuids in rankings.items():
+        for rank, uuid in enumerate(uuids[:depth], 1):
+            key = (question_id, uuid)
+            if key not in pool:
+                pool[key] = Candidate(question_id=question_id, uuid=uuid, found_by={})
+            pool[key].found_by[name] = rank
+    return sorted(pool.values(), key=lambda c: (c.question_id, c.uuid))
+
+
 def qrels(judgments: Sequence[Judgment]) -> dict[str, dict[str, int]]:
     """question id -> {uuid: grade}."""
     result: dict[str, dict[str, int]] = {}
