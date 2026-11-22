@@ -56,6 +56,11 @@ def build_parser() -> argparse.ArgumentParser:
     # agent) only adds its own top 5: `golden pool --engines hybrid --depth 5`.
     pool.add_argument("--engines", default="bm25,portal,portal_keywords,embeddings")
     pool.add_argument("--depth", type=int, default=10)
+    adj = actions.add_parser("adjudicate", help="settle disagreements between two judgment files")
+    adj.add_argument("first")
+    adj.add_argument("second")
+    adj.add_argument("--out", required=True, help="final judgment file to write")
+    adj.add_argument("--split", choices=["dev", "test"], default=None)
     judge_cmd = actions.add_parser("judge", help="grade pooled candidates one by one")
     judge_cmd.add_argument("--split", choices=["dev", "test"], default=None)
     judge_cmd.add_argument(
@@ -219,6 +224,27 @@ def run_golden(args: argparse.Namespace) -> int:
         print(f"added [{question.id}] {question.question}")
     elif args.action == "split":
         save_questions(args.file, assign_split(load_questions(args.file)))
+    elif args.action == "adjudicate":
+        from oabench.catalog import Catalog
+        from oabench.eval.adjudicate import adjudicate, summarize
+        from oabench.eval.pool import load_judgments
+        from oabench.snapshot.build import load_snapshot
+
+        folder = args.file.parent
+        questions = load_questions(args.file)
+        wanted = {q.id for q in questions if args.split is None or q.split == args.split}
+        first = [j for j in load_judgments(folder / args.first) if j.question_id in wanted]
+        second = [j for j in load_judgments(folder / args.second) if j.question_id in wanted]
+        out_path = folder / args.out
+        catalog = Catalog(load_snapshot(args.snapshot))
+        adjudicate(first, second, out_path, questions, catalog)
+        outcome = summarize(first, second, load_judgments(out_path))
+        print(f"disagreements       : {outcome.disagreements}")
+        print(f"final = {args.first:<22}: {outcome.sided_first}")
+        print(f"final = {args.second:<22}: {outcome.sided_second}")
+        print(f"final = neither     : {outcome.neither}")
+        print(f"still to settle     : {outcome.unsettled}")
+        return 0
     elif args.action == "agreement":
         from oabench.eval.agreement import compare, format_agreement
         from oabench.eval.pool import load_judgments

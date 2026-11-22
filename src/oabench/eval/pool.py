@@ -103,7 +103,7 @@ def pending(pool: Sequence[Candidate], judgments: Sequence[Judgment]) -> list[Ca
     return [c for c in pool if (c.question_id, c.uuid) not in done]
 
 
-def _card(catalog: Catalog, uuid: str, chars: int) -> str:
+def card(catalog: Catalog, uuid: str, chars: int) -> str:
     dataset = catalog.get(uuid)
     if dataset is None:
         return f"  (record {uuid} is not in the snapshot)"
@@ -169,7 +169,7 @@ def judge(
         question = texts.get(candidate.question_id)
         header = question.question if question else candidate.question_id
         show(f"\n[{candidate.question_id}] {header}   (candidate {position + 1}/{total})")
-        show(_card(catalog, candidate.uuid, 400))
+        show(card(catalog, candidate.uuid, 400))
         suggested = (suggestions or {}).get((candidate.question_id, candidate.uuid))
         if suggested is not None:
             show(f"  MODEL   graded {suggested} ({GRADE_LABELS[suggested]}). Enter = accept.")
@@ -185,7 +185,7 @@ def judge(
             graded += 1
             position += 1
         elif answer == "m":
-            show(_card(catalog, candidate.uuid, 3000))
+            show(card(catalog, candidate.uuid, 3000))
         elif answer == "u":
             previous = queue[position - 1] if position > 0 else None
             last = judgments[-1] if judgments else None
@@ -212,6 +212,10 @@ def judge(
             show(HELP)
     show(f"{graded} graded, saved to {judgments_path}")
     return graded
+
+
+def save_judgments(path: Path, judgments: Sequence[Judgment]) -> None:
+    _save(path, judgments)
 
 
 def save_pool(path: Path, pool: Sequence[Candidate]) -> None:
