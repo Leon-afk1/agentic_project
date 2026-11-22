@@ -75,6 +75,11 @@ def build_parser() -> argparse.ArgumentParser:
     agreement = actions.add_parser("agreement", help="compare two judgment files (kappa)")
     agreement.add_argument("first")
     agreement.add_argument("second")
+    agreement.add_argument(
+        "--blind-only",
+        action="store_true",
+        help="only pairs the first file graded blind (needs the mode field)",
+    )
 
     ask = commands.add_parser("ask", help="ask the agent a question about the catalog")
     ask.add_argument("question")
@@ -253,7 +258,11 @@ def run_golden(args: argparse.Namespace) -> int:
         from oabench.eval.pool import load_judgments
 
         folder = args.file.parent
-        result = compare(load_judgments(folder / args.first), load_judgments(folder / args.second))
+        result = compare(
+            load_judgments(folder / args.first),
+            load_judgments(folder / args.second),
+            blind_only=args.blind_only,
+        )
         print(format_agreement(result, args.first, args.second))
         return 0
     elif args.action in ("pool", "judge"):

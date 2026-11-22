@@ -85,7 +85,14 @@ def adjudicate(
         show(f"  EARLIER GRADES  {a} and {b}  (0 = no, 1 = partly, 2 = yes)")
         answer = ask("> ").strip().lower()
         if answer in ("0", "1", "2"):
-            final.append(Judgment(question_id=item.question_id, uuid=item.uuid, grade=int(answer)))  # type: ignore[arg-type]
+            final.append(
+                Judgment(
+                    question_id=item.question_id,
+                    uuid=item.uuid,
+                    grade=int(answer),  # type: ignore[arg-type]
+                    mode="adjudicated",
+                )
+            )
             save_judgments(out_path, final)
             settled += 1
             position += 1

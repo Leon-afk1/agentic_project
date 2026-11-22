@@ -42,9 +42,17 @@ def weighted_kappa(matrix: Sequence[Sequence[int]]) -> float:
     return 1.0 - observed / expected
 
 
-def compare(first: Sequence[Judgment], second: Sequence[Judgment]) -> Agreement:
-    """Compare two annotators on the pairs both of them graded."""
-    grades = {(j.question_id, j.uuid): j.grade for j in first}
+def compare(
+    first: Sequence[Judgment], second: Sequence[Judgment], *, blind_only: bool = False
+) -> Agreement:
+    """Compare two annotators on the pairs both of them graded.
+
+    With `blind_only`, only the pairs the first annotator graded blind count: grades
+    accepted or edited in review mode are not independent of the second annotator.
+    """
+    grades = {
+        (j.question_id, j.uuid): j.grade for j in first if not blind_only or j.mode == "blind"
+    }
     matrix = [[0] * len(GRADES) for _ in GRADES]
     for judgment in second:
         key = (judgment.question_id, judgment.uuid)

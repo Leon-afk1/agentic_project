@@ -41,10 +41,16 @@ class Candidate(BaseModel):
     found_by: dict[str, int]  # engine name -> rank (1 = first); never shown when judging
 
 
+# How a grade was produced. Missing on files written before this field existed: those
+# sessions mixed blind grading and review mode and nothing recorded which was which.
+Mode = Literal["blind", "review_accepted", "review_changed", "adjudicated"]
+
+
 class Judgment(BaseModel):
     question_id: str
     uuid: str
     grade: Grade
+    mode: Mode | None = None
 
 
 def _load(path: Path, model: type[BaseModel]) -> list[BaseModel]:
@@ -58,7 +64,7 @@ def _save(path: Path, rows: Sequence[BaseModel]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="\n") as handle:
         for row in rows:
-            handle.write(row.model_dump_json() + "\n")
+            handle.write(row.model_dump_json(exclude_none=True) + "\n")
 
 
 def load_pool(path: Path) -> list[Candidate]:
@@ -178,8 +184,16 @@ def judge(
             answer = str(suggested)
         if answer in ("0", "1", "2"):
             grade: Grade = 2 if answer == "2" else 1 if answer == "1" else 0
+            mode: Mode = "blind"
+            if suggested is not None:
+                mode = "review_accepted" if grade == suggested else "review_changed"
             judgments.append(
-                Judgment(question_id=candidate.question_id, uuid=candidate.uuid, grade=grade)
+                Judgment(
+                    question_id=candidate.question_id,
+                    uuid=candidate.uuid,
+                    grade=grade,
+                    mode=mode,
+                )
             )
             _save(judgments_path, judgments)
             graded += 1
