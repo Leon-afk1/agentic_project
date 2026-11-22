@@ -93,7 +93,7 @@ def build_parser() -> argparse.ArgumentParser:
     show.add_argument("file", type=Path)
 
     robust = commands.add_parser("robustness", help="run a robustness suite on the agent")
-    robust.add_argument("suite", choices=["injection", "offtopic", "outage", "ambiguous"])
+    robust.add_argument("suite", choices=["injection", "offtopic", "outage", "ambiguous", "triage"])
     robust.add_argument("--model", default=None)
     robust.add_argument("--snapshot", type=Path, default=Path("data/snapshot"))
 
