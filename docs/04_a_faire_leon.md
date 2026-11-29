@@ -193,6 +193,8 @@ Merci : le jeu de développement a une référence arbitrée. Bilan dans `docs/0
 
 ## 29/11/2026 : juger dans le navigateur (le plus confortable)
 
+La passe de l'agent sur le test est terminée et la liste est **complète : 826 fiches** (3 h à 3 h 30), plus 5 fiches du jeu de développement (`--split dev`). Quand tout est noté, préviens-moi : je lance l'évaluation une seule fois.
+
 ```bash
 uv run oabench golden web --split test
 ```

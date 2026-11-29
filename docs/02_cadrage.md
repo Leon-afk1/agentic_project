@@ -652,6 +652,15 @@ Lecture : sur ce jeu, un seul constat tient aux trois jeux de notes (modèle, L�
 - **Reprise** : les 18 questions restantes seront passées après la remise à zéro du quota, avec la même commande (`uv run oabench eval --split test --engines bm25 --agent --judgments judgments_adjudicated.jsonl`), qui saute les questions déjà faites. C'est la fin de la passe unique, pas une relance.
 - **Liste à juger** (`data/golden/pool.jsonl`) : ajout des 5 premiers résultats de l'hybride pour toutes les questions et des citations de l'agent pour les 26 exécutions. À juger : **822 couples du jeu de test** et 5 du jeu de développement (issus de l'hybride). Les citations des 18 questions restantes s'ajouteront après leur passage, avec `oabench golden pool-agent`, et apparaîtront d'elles-mêmes dans l'outil de jugement.
 
+**29/11/2026, passe de l'agent figé sur le jeu de test terminée : 44 questions sur 44.**
+
+- **Une seule passe, en deux fois** : 26 questions le 22/11 (arrêt sur quota), 18 le 29/11 avec la même commande et le même agent (garde-fou de gel vérifié avant la reprise, aucun fichier de l'agent modifié depuis l'étiquette). Aucune question n'a été rejouée.
+- **Comptes agrégés seulement** (aucune réponse lue) : 35 `answered`, 8 `abstained`, 1 `needs_clarification` ; aucune exécution sans appel d'outil ; 0 citation inventée ; 5,55 appels au modèle par question ; 0,268 $ au tarif public (0,0061 $ par question) ; 2 erreurs 503 lors de la reprise, absorbées par les nouvelles tentatives ; 1 erreur de quota le 22/11.
+- **Pas encore de métrique** : le jeu de test n'est pas jugé.
+- **Liste à juger complète** : 826 couples du jeu de test (4 moteurs de base, 5 premiers de l'hybride, citations de l'agent), plus 5 couples du jeu de développement ajoutés par l'hybride.
+
+**29/11/2026, page de jugement dans le navigateur** (`oabench golden web`), à la demande de Léon (confort de lecture). Même protocole que l'outil en terminal et mêmes champs par fiche ; différence : la description montre d'office 700 caractères au lieu de 400 (le texte complet reste accessible des deux côtés). Le jeu de développement a été noté dans le terminal, le jeu de test le sera dans la page : cet écart de présentation est à garder en tête si l'on compare les deux jeux. Écoute sur 127.0.0.1 seulement, contrôle des en-têtes Host et Origin, requêtes JSON uniquement, texte du catalogue inséré comme texte. Écriture des fichiers de notes rendue atomique.
+
 ## 8. Risques
 
 | Risque | Probabilité | Parade |
