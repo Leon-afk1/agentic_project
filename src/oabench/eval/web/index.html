@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>oabench · jugement</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="progress" aria-label="Avancement">
+      <div class="bar"><div id="bar-fill"></div></div>
+      <span id="progress-text">Chargement…</span>
+    </div>
+    <div class="tools">
+      <button type="button" id="smaller" title="Réduire le texte">A−</button>
+      <button type="button" id="bigger" title="Agrandir le texte">A+</button>
+      <button type="button" id="theme" title="Changer de thème">Thème</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="error" role="alert" hidden></p>
+
+    <section id="done" hidden>
+      <h1>Plus rien à noter</h1>
+      <p id="done-text"></p>
+    </section>
+
+    <div id="work" hidden>
+      <section class="question">
+        <p class="meta"><span id="question-id"></span> · fiche <span id="question-position"></span></p>
+        <h1 id="question"></h1>
+      </section>
+
+      <article class="record">
+        <h2 id="title"></h2>
+        <dl>
+          <dt>Producteur</dt><dd id="organizations"></dd>
+          <dt>Dates</dt><dd id="dates"></dd>
+          <dt>Formats</dt><dd id="formats"></dd>
+        </dl>
+        <p id="description"></p>
+        <p class="record-actions">
+          <button type="button" id="more">Voir toute la description (M)</button>
+          <a id="link" target="_blank" rel="noopener noreferrer">Ouvrir la fiche sur le portail ↗</a>
+        </p>
+      </article>
+
+      <details class="rules">
+        <summary>La grille et les règles</summary>
+        <p><strong>La question à se poser :</strong> donnerais-je ce jeu à la personne qui demande ?</p>
+        <ol>
+          <li>Autre territoire que celui demandé : <strong>0</strong>, même si le sujet est exact.</li>
+          <li>Territoire qui englobe celui demandé et assez fin pour répondre : <strong>2</strong>. Trop grossier : <strong>1</strong>.</li>
+          <li>Plusieurs éditions d'une même donnée : même note, sauf si la question demande une période.</li>
+          <li>Notion voisine sur le bon territoire : <strong>1</strong>.</li>
+          <li>Donnée qui permet de calculer la réponse sans la contenir : <strong>1</strong>. Le résultat y figure : <strong>2</strong>.</li>
+          <li>En cas d'hésitation entre 1 et 2 : <strong>1</strong>.</li>
+        </ol>
+      </details>
+    </div>
+  </main>
+
+  <footer id="actions" hidden>
+    <div class="grades">
+      <button type="button" class="grade g0" data-grade="0"><kbd>0</kbd> Non pertinent</button>
+      <button type="button" class="grade g1" data-grade="1"><kbd>1</kbd> Partiellement</button>
+      <button type="button" class="grade g2" data-grade="2"><kbd>2</kbd> Pertinent</button>
+    </div>
+    <div class="secondary">
+      <button type="button" id="undo"><kbd>U</kbd> Annuler la précédente</button>
+      <button type="button" id="skip"><kbd>S</kbd> Passer</button>
+    </div>
+  </footer>
+</body>
+</html>

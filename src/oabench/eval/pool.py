@@ -62,9 +62,12 @@ def _load(path: Path, model: type[BaseModel]) -> list[BaseModel]:
 
 def _save(path: Path, rows: Sequence[BaseModel]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="\n") as handle:
+    # Written aside then renamed: an interrupted write never loses earlier grades.
+    temporary = path.with_name(path.name + ".tmp")
+    with temporary.open("w", encoding="utf-8", newline="\n") as handle:
         for row in rows:
             handle.write(row.model_dump_json(exclude_none=True) + "\n")
+    temporary.replace(path)
 
 
 def load_pool(path: Path) -> list[Candidate]:

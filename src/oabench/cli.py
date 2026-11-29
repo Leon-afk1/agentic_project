@@ -64,6 +64,11 @@ def build_parser() -> argparse.ArgumentParser:
     adj.add_argument("second")
     adj.add_argument("--out", required=True, help="final judgment file to write")
     adj.add_argument("--split", choices=["dev", "test"], default=None)
+    web = actions.add_parser("web", help="grade pooled candidates in a local web page (blind)")
+    web.add_argument("--split", choices=["dev", "test"], default=None)
+    web.add_argument("--port", type=int, default=8765)
+    web.add_argument("--no-browser", action="store_true")
+    web.add_argument("--judgments", default="judgments.jsonl", help="file to write")
     judge_cmd = actions.add_parser("judge", help="grade pooled candidates one by one")
     judge_cmd.add_argument("--split", choices=["dev", "test"], default=None)
     judge_cmd.add_argument(
@@ -219,6 +224,41 @@ def run_mcp(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_judging_page(args: argparse.Namespace) -> int:
+    import webbrowser
+
+    from oabench.catalog import Catalog
+    from oabench.eval.golden import load_questions
+    from oabench.eval.pool import POOL_FILE
+    from oabench.eval.webjudge import JudgingServer, JudgingSession
+    from oabench.snapshot.build import load_snapshot
+
+    folder = args.file.parent
+    session = JudgingSession(
+        folder / POOL_FILE,
+        folder / args.judgments,
+        load_questions(args.file),
+        Catalog(load_snapshot(args.snapshot)),
+        split=args.split,
+    )
+    try:
+        server = JudgingServer(session, args.port)
+    except OSError as exc:
+        print(f"error: cannot listen on port {args.port} ({exc}). Try --port.", file=sys.stderr)
+        return 1
+    print(f"judging page: {server.url}   (grades go to {folder / args.judgments})")
+    print("press Ctrl+C to stop; every grade is already saved")
+    if not args.no_browser:
+        webbrowser.open(server.url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print()
+    finally:
+        server.server_close()
+    return 0
+
+
 def run_golden(args: argparse.Namespace) -> int:
     from oabench.eval.golden import assign_split, load_questions, save_questions, summary
     from oabench.eval.review import add_question, review
@@ -256,6 +296,8 @@ def run_golden(args: argparse.Namespace) -> int:
         print(f"final = neither     : {outcome.neither}")
         print(f"still to settle     : {outcome.unsettled}")
         return 0
+    elif args.action == "web":
+        return run_judging_page(args)
     elif args.action == "pool-agent":
         from collections import Counter
 

@@ -205,6 +205,7 @@ uv run oabench golden split         # freeze the dev/test split
 uv run oabench golden pool          # top 10 of each base engine, merged per question
 uv run oabench golden pool --engines hybrid --depth 5   # add a later system's top 5
 uv run oabench golden judge         # grade candidates 0/1/2, blind to the engine
+uv run oabench golden web           # same grading in a local web page (127.0.0.1 only)
 uv run oabench eval --split dev     # recall@5, MRR, latency, with 95% confidence intervals
 ```
 

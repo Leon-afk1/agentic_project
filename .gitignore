@@ -21,6 +21,7 @@ htmlcov/
 /data/snapshot/
 /.cache/
 /runs/
+*.jsonl.tmp
 
 # Editors / OS
 .vscode/

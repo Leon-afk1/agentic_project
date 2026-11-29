@@ -191,6 +191,25 @@ Si une réponse ne te vient pas, demande-moi : c'est le but. Je peux aussi te pr
 
 Merci : le jeu de développement a une référence arbitrée. Bilan dans `docs/02_cadrage.md`, §7.3. En bref : sur 69 désaccords, la note finale a suivi celle du modèle 54 fois et la tienne 14 fois ; dans 10 cas, tu as eu raison contre mon « 1 » trop sévère. Les conclusions ne changent pas (l'agent place un bon jeu en premier ; son rappel n'est pas démontré), mais l'écart embeddings contre BM25 devient concluant.
 
+## 29/11/2026 : juger dans le navigateur (le plus confortable)
+
+```bash
+uv run oabench golden web --split test
+```
+
+La page s'ouvre sur `http://127.0.0.1:8765/`. Même protocole que le terminal (aveugle, mode « blind » enregistré), mêmes informations par fiche, mais en grand et au calme : thème clair ou sombre, taille du texte réglable, barre d'avancement, rappel des règles.
+
+| Touche | Effet |
+|---|---|
+| `0` `1` `2` (aussi `à` `&` `é` sur clavier AZERTY, sans Maj) | noter et passer à la suivante |
+| `U` | annuler la dernière note de la session |
+| `S` | passer (la fiche reviendra à la prochaine session) |
+| `M` | voir toute la description |
+
+Chaque note est enregistrée tout de suite. Pour arrêter : ferme l'onglet, puis `Ctrl+C` dans le terminal. Pour reprendre : la même commande. Les nouvelles fiches ajoutées à la liste apparaissent sans redémarrer.
+
+La page n'écoute que ta machine (127.0.0.1). N'ouvre pas deux séances (terminal et page) en même temps.
+
 ### Jeu de test : tu peux commencer à juger (à l'aveugle)
 
 L'agent est figé (étiquette `agent-frozen-v3`) et sa passe sur le jeu de test est faite à 26 questions sur 44 ; le reste attend la remise à zéro du quota. Les citations des 18 questions restantes s'ajouteront à ta liste d'elles-mêmes : l'outil ne te montre que les couples non encore jugés, donc tu n'as rien à refaire.
